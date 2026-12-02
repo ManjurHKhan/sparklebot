@@ -371,6 +371,51 @@ describe('context output boundary', () => {
   });
 });
 
+describe('replyImage', () => {
+  const GIF = 'https://example.com/a.gif';
+  const runImage = (results: boolean[], url = GIF) =>
+    async (ctx: Context) => { results.push(await ctx.replyImage(url, trusted('Sparkle explosion'))); };
+
+  it('posts an image block with plain fallback text and unfurls off', async () => {
+    const results: boolean[] = [];
+    const h = harness({ run: runImage(results) });
+    await h.msg('.sparkle party');
+    expect(results).toEqual([true]);
+    expect(h.fake.posts).toEqual([{
+      channel: 'C0FAKE0001',
+      text: 'Sparkle explosion',
+      blocks: [{ type: 'image', image_url: GIF, alt_text: 'Sparkle explosion' }],
+      parse: 'none', unfurl_links: false, unfurl_media: false,
+    }]);
+  });
+
+  it.each(['http://example.com/a.gif', 'https://example.com/a b.gif', 'javascript:alert(1)'])(
+    'refuses %s without posting', async (url) => {
+      const results: boolean[] = [];
+      const h = harness({ run: runImage(results, url) });
+      await h.msg('.sparkle party');
+      expect(results).toEqual([false]);
+      expect(h.fake.posts).toHaveLength(0);
+    },
+  );
+
+  it('returns false when Slack rejects the image', async () => {
+    const results: boolean[] = [];
+    const h = harness({ run: runImage(results) });
+    h.fake.client.chat.postMessage.mockRejectedValue({ data: { error: 'invalid_blocks' } });
+    await h.msg('.sparkle party');
+    expect(results).toEqual([false]);
+    expect(h.fake.ephemerals).toHaveLength(0); // no "Something went wrong"
+  });
+
+  it('rejects a forged non-SafeText alt text', async () => {
+    const h = harness();
+    await h.msg('.sparkle party');
+    await expect(h.runs[0]!.replyImage(GIF, { text: '<!channel>' } as never)).rejects.toThrow();
+    expect(h.fake.posts).toHaveLength(0);
+  });
+});
+
 describe('notifyOwner', () => {
   it('DMs the configured owner, and returns false with no owner', async () => {
     const results: boolean[] = [];

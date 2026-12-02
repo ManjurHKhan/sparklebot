@@ -1,4 +1,4 @@
-import { isSafe, trusted, type SafeText } from './safe.js';
+import { IMAGE_URL_RE, isSafe, trusted, type SafeText } from './safe.js';
 import { withRetry } from './resolver.js';
 import { AccessLevel, type Command, type Context, type ResolverApi, type User } from './types.js';
 import type { Registry } from './registry.js';
@@ -24,7 +24,10 @@ interface SlackTextControls {
 
 export interface SlackPostClient {
   chat: {
-    postMessage(args: { channel: string; text: string } & SlackTextControls): Promise<unknown>;
+    postMessage(
+      args: { channel: string; text: string; blocks?: Array<{ type: 'image'; image_url: string; alt_text: string }> }
+        & SlackTextControls,
+    ): Promise<unknown>;
     postEphemeral(args: { channel: string; user: string; text: string } & SlackTextControls): Promise<unknown>;
   };
   conversations: { open(args: { users: string }): Promise<any> };
@@ -265,6 +268,27 @@ export function createDispatcher(deps: DispatcherDeps) {
             );
           } catch {
             await ephemeral(msg); // closed-DM fallback — never fail silently
+          }
+        },
+        replyImage: async (url, alt) => {
+          assertSafe(alt);
+          if (!IMAGE_URL_RE.test(url)) {
+            log('replyImage refused an image address');
+            return false;
+          }
+          try {
+            await withRetry(() =>
+              client.chat.postMessage({
+                channel: message.channel,
+                text: alt.text,
+                blocks: [{ type: 'image', image_url: url, alt_text: alt.text }],
+                ...slackTextControls,
+              }),
+            );
+            return true;
+          } catch (err) {
+            log('replyImage failed', err);
+            return false;
           }
         },
         react: async (emoji) => {

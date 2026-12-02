@@ -33,6 +33,13 @@ const SCHEMA = `
     welcomed_at DATETIME DEFAULT CURRENT_TIMESTAMP
   );
 
+  CREATE TABLE IF NOT EXISTS supersparkle_log (
+    giver_id TEXT NOT NULL,
+    receiver_id TEXT NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_supersparkle_giver ON supersparkle_log(giver_id, created_at);
   CREATE INDEX IF NOT EXISTS idx_sparkles_receiver ON sparkles(receiver_id);
   CREATE INDEX IF NOT EXISTS idx_sparkles_channel ON sparkles(channel_id);
   CREATE INDEX IF NOT EXISTS idx_sparkles_created ON sparkles(created_at);
@@ -84,6 +91,16 @@ export function createSqliteStore(dbPath: string): Store {
     insertStmt.run(row);
     return true;
   });
+  const recentSuperStmt = db.prepare(
+    `SELECT 1 FROM supersparkle_log WHERE giver_id = ? AND created_at > datetime('now', ?) LIMIT 1`,
+  );
+  const logSuperStmt = db.prepare(`INSERT INTO supersparkle_log (giver_id, receiver_id) VALUES (?, ?)`);
+  const claimSuper = db.transaction((row: SparkleRow, count: number, cooldownDays: number): boolean => {
+    if (recentSuperStmt.get(row.giverId, `-${cooldownDays} days`)) return false;
+    logSuperStmt.run(row.giverId, row.receiverId);
+    for (let i = 0; i < count; i++) insertStmt.run(row);
+    return true;
+  });
   const givenToOthersStmt = db.prepare(`SELECT 1 FROM sparkles WHERE giver_id = ? AND receiver_id != ? LIMIT 1`);
   const getSelfStmt = db.prepare(`SELECT attempts FROM self_sparkle_attempts WHERE user_id = ?`);
   const insertSelfStmt = db.prepare(`
@@ -127,6 +144,9 @@ export function createSqliteStore(dbPath: string): Store {
     },
     claimWelcome(row: SparkleRow): boolean {
       return claimWelcome(row);
+    },
+    claimSuperSparkle(row: SparkleRow, count: number, cooldownDays: number): boolean {
+      return claimSuper(row, count, cooldownDays);
     },
     hasGivenToOthers(userId: string): boolean {
       return givenToOthersStmt.get(userId, userId) !== undefined;

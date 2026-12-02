@@ -1,4 +1,4 @@
-import { CHANNEL_ID_RE, EMOJI_BURST_RE, USER_ID_RE, escapeText } from './framework/safe.js';
+import { CHANNEL_ID_RE, EMOJI_BURST_RE, IMAGE_URL_RE, USER_ID_RE, escapeText } from './framework/safe.js';
 import { MESSAGE_KEYS, type MessageKey, type MessageOverrides } from './messages.js';
 
 export interface WelcomeChannel {
@@ -7,6 +7,8 @@ export interface WelcomeChannel {
 }
 
 const DEFAULT_MEGA_EMOJI = ':fireworks::sparkles::boom::sparkles::fireworks:';
+// Golden firework burst, https://giphy.com/gifs/c1R3XcUXVWAFy (1.3 MB, 346x328).
+const DEFAULT_SUPER_GIF = 'https://media.giphy.com/media/c1R3XcUXVWAFy/giphy.gif';
 const MAX_BURST_LEN = 200;
 const MAX_TOUR = 15;
 // Measured escaped: 15 rows of this plus the fixed lines stays under MAX_MESSAGE_LEN (3000).
@@ -32,6 +34,7 @@ export interface Config {
   welcomeChannel?: string;
   welcomeChannels: WelcomeChannel[];
   megaEmoji: string;
+  superGifUrl: string;
   suggestTo?: string;
   messages: MessageOverrides;
   /** Problems found while parsing; logged at startup. A bad value disables its feature, never crashes. */
@@ -113,6 +116,12 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     if (mega.length <= MAX_BURST_LEN && EMOJI_BURST_RE.test(mega)) megaEmoji = mega;
     else warn('SPARKLE_MEGA_EMOJI must be 1-23 :shortcodes: and at most 200 characters; using the default');
   }
+  const gif = env.SPARKLE_SUPER_GIF_URL;
+  let superGifUrl = DEFAULT_SUPER_GIF;
+  if (gif) {
+    if (IMAGE_URL_RE.test(gif)) superGifUrl = gif;
+    else warn('SPARKLE_SUPER_GIF_URL must be an https URL with no spaces, quotes or <>| (at most 3000 characters); using the default');
+  }
 
   return {
     slackBotToken: env.SLACK_BOT_TOKEN,
@@ -141,6 +150,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     welcomeChannel: id('SPARKLE_WELCOME_CHANNEL', CHANNEL_ID_RE),
     welcomeChannels: parseTour(env.SPARKLE_WELCOME_CHANNELS, warn),
     megaEmoji,
+    superGifUrl,
     suggestTo: id('SPARKLE_SUGGEST_TO', USER_ID_RE),
     messages: parseMessages(env.SPARKLE_MESSAGES, warn),
     configWarnings,

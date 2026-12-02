@@ -50,6 +50,7 @@ describe.skipIf(!helmAvailable())('helm chart single-writer guarantees', () => {
       '--set', 'sparkle.welcomeChannel=C0FAKE0001',
       '--set', 'sparkle.suggestTo=U0FAKE0001',
       '--set', 'sparkle.megaEmoji=:boom:',
+      '--set', 'sparkle.superGifUrl=https://example.com/a.gif',
       '--set-json', `sparkle.welcomeChannels=${JSON.stringify(tour)}`,
     ]);
     // YAML double-quoted scalar holding JSON: parse the scalar, then the JSON.
@@ -59,6 +60,7 @@ describe.skipIf(!helmAvailable())('helm chart single-writer guarantees', () => {
     expect(out).toContain('SPARKLE_WELCOME_CHANNEL: "C0FAKE0001"');
     expect(out).toContain('SPARKLE_SUGGEST_TO: "U0FAKE0001"');
     expect(out).toContain('SPARKLE_MEGA_EMOJI: ":boom:"');
+    expect(out).toContain('SPARKLE_SUPER_GIF_URL: "https://example.com/a.gif"');
   });
 
   it('rolls the pod when only the ConfigMap changes', () => {
@@ -75,6 +77,7 @@ describe.skipIf(!helmAvailable())('helm chart single-writer guarantees', () => {
     expect(out).toContain('SPARKLE_WELCOME_CHANNELS: "[]"');
     expect(out).toContain('SPARKLE_SUGGEST_TO: ""');
     expect(out).toContain('SPARKLE_MEGA_EMOJI: ""');
+    expect(out).toContain('SPARKLE_SUPER_GIF_URL: ""'); // "" = built-in GIF
   });
 
   it('renders SPARKLE_MESSAGES as JSON, {} by default', () => {

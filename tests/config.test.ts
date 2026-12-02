@@ -87,6 +87,25 @@ describe('loadConfig: welcome, tour, mega emoji, suggest', () => {
     expect(c.configWarnings.join('\n')).toContain('SPARKLE_SUGGEST_TO');
   });
 
+  it('super sparkle GIF: built-in default, and an https URL overrides it', () => {
+    expect(loadConfig({}).superGifUrl).toBe('https://media.giphy.com/media/c1R3XcUXVWAFy/giphy.gif');
+    const c = loadConfig({ SPARKLE_SUPER_GIF_URL: 'https://example.com/boom.gif' });
+    expect(c.superGifUrl).toBe('https://example.com/boom.gif');
+    expect(c.configWarnings).toEqual([]);
+  });
+
+  it.each([
+    'http://example.com/a.gif',
+    'javascript:alert(1)',
+    'https://example.com/a b.gif',
+    'https://example.com/<a>.gif',
+    `https://example.com/${'a'.repeat(3000)}`,
+  ])('invalid super sparkle GIF %# falls back to the default with a warning', (v) => {
+    const c = loadConfig({ SPARKLE_SUPER_GIF_URL: v });
+    expect(c.superGifUrl).toBe('https://media.giphy.com/media/c1R3XcUXVWAFy/giphy.gif');
+    expect(c.configWarnings.join('\n')).toContain('SPARKLE_SUPER_GIF_URL');
+  });
+
   it.each(['boom', `:${'a'.repeat(199)}:`])('invalid mega emoji %# falls back to the default with a warning', (v) => {
     const c = loadConfig({ SPARKLE_MEGA_EMOJI: v });
     expect(c.megaEmoji).toBe(DEFAULT_BURST);
