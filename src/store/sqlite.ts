@@ -146,7 +146,7 @@ export function createSqliteStore(dbPath: string): Store {
       return claimWelcome(row);
     },
     claimSuperSparkle(row: SparkleRow, count: number, cooldownDays: number): boolean {
-      return claimSuper(row, count, cooldownDays);
+      return claimSuper.immediate(row, count, cooldownDays); // write lock before the cooldown read
     },
     hasGivenToOthers(userId: string): boolean {
       return givenToOthersStmt.get(userId, userId) !== undefined;

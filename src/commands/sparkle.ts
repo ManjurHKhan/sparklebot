@@ -35,11 +35,11 @@ export function tierEmoji(count: number): string {
   return ':sparkles:';
 }
 
-function normalizeReason(reason: string): string {
+export function normalizeReason(reason: string): string {
   return reason.replace(/^for\b\s*/i, '').trim();
 }
 
-function reasonPart(reason: string): SafeText {
+export function reasonPart(reason: string): SafeText {
   const r = normalizeReason(reason);
   return r ? fmt` for _${r}_` : trusted('');
 }

@@ -69,6 +69,18 @@ describe('sqlite store', () => {
     s.close();
   });
 
+  it('claimSuperSparkle still blocks just inside the cooldown', () => {
+    const path = join(mkdtempSync(join(tmpdir(), 'sb-super-')), 'db.sqlite');
+    const s = createSqliteStore(path);
+    expect(s.claimSuperSparkle(row(), 3, 7)).toBe(true);
+    const raw = new Database(path);
+    raw.prepare(`UPDATE supersparkle_log SET created_at = datetime('now', '-7 days', '+1 minute')`).run();
+    raw.close();
+    expect(s.claimSuperSparkle(row(), 3, 7)).toBe(false);
+    expect(s.getTotalReceived('U0FAKE0002')).toBe(3);
+    s.close();
+  });
+
   it('inserts and counts sparkles', () => {
     store.insertSparkles([row()]);
     expect(store.getTotalReceived('U0FAKE0002')).toBe(1);

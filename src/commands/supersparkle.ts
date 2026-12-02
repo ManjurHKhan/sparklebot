@@ -1,4 +1,5 @@
 import { fmt, trusted, type SafeText } from '../framework/safe.js';
+import { normalizeReason, reasonPart } from './sparkle.js';
 import { AccessLevel, type Command, type Context } from '../framework/types.js';
 
 /** Sparkles one super sparkle awards. */
@@ -18,7 +19,7 @@ export function createSuperSparkleCommand(deps: SuperSparkleDeps): Command {
   return {
     name: () => 'supersparkle',
     aliases: () => [],
-    help: () => `\`.supersparkle @user [reason]\` — ${SUPER_COUNT} sparkles and a sparkle explosion, once a week`,
+    help: () => `\`.supersparkle @user [reason]\` — ${SUPER_COUNT} sparkles and a sparkle explosion, once every ${SUPER_COOLDOWN_DAYS} days`,
     access: () => AccessLevel.Everyone,
     takesTargets: () => true,
     subcommands: () => [],
@@ -43,12 +44,11 @@ export function createSuperSparkleCommand(deps: SuperSparkleDeps): Command {
         return;
       }
 
-      const reason = ctx.args.replace(/^for\b\s*/i, '').trim();
       const claimed = ctx.store.claimSuperSparkle(
         {
           giverId: ctx.giver.id, giverName: ctx.giver.name,
           receiverId: target.id, receiverName: target.name,
-          reason: reason || null,
+          reason: normalizeReason(ctx.args) || null,
           channelId: ctx.channel.id, channelName: ctx.channel.name,
         },
         SUPER_COUNT,
@@ -56,15 +56,14 @@ export function createSuperSparkleCommand(deps: SuperSparkleDeps): Command {
       );
       if (!claimed) {
         await ctx.replyEphemeral(
-          trusted(`Super sparkles are once a week, and you've used yours. It comes back ${SUPER_COOLDOWN_DAYS} days after your last one.`),
+          trusted(`You get one super sparkle every ${SUPER_COOLDOWN_DAYS} days, and you've used it. It comes back ${SUPER_COOLDOWN_DAYS} days after your last one.`),
         );
         return;
       }
 
       const total = ctx.store.getTotalReceived(target.id);
-      const why = reason ? fmt` for _${reason}_` : trusted('');
       await ctx.reply(
-        fmt`🌟 *${ctx.giver.name}* gave a *SUPER* sparkle to *${target.name}*${why}! That's *${SUPER_COUNT}* ${deps.currencyPlural} at once. *${target.name}* now has *${total}* ${deps.currencyPlural}. 🌟`,
+        fmt`🌟 *${ctx.giver.name}* gave a *SUPER* sparkle to *${target.name}*${reasonPart(ctx.args)}! That's *${SUPER_COUNT}* ${deps.currencyPlural} at once. *${target.name}* now has *${total}* ${deps.currencyPlural}. 🌟`,
       );
       if (!(await ctx.replyImage(deps.gifUrl, trusted('Sparkle explosion')))) await ctx.reply(deps.megaBurst);
     },

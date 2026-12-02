@@ -46,7 +46,7 @@ describe('.supersparkle', () => {
     await cmd().run(h.ctx);
     await cmd().run({ ...h.ctx, mentions: [CAROL] });
     expect(h.store.getTotalReceived(CAROL.id)).toBe(0);
-    expect(h.ephemerals.at(-1)).toContain('once a week');
+    expect(h.ephemerals.at(-1)).toContain('one super sparkle every 7 days');
     expect(h.replies).toHaveLength(1);
     expect(h.images).toHaveLength(1);
   });
@@ -96,6 +96,7 @@ describe('.supersparkle', () => {
     const h = makeCtx({ mentions: [BOB] });
     h.image.fail = true;
     await cmd().run(h.ctx);
+    expect(h.replies).toHaveLength(2); // the announcement still goes out first
     expect(h.replies.at(-1)).toBe(':boom:');
     expect(h.store.getTotalReceived(BOB.id)).toBe(3);
   });

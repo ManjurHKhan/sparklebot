@@ -89,6 +89,9 @@ describe('loadConfig: welcome, tour, mega emoji, suggest', () => {
 
   it('super sparkle GIF: built-in default, and an https URL overrides it', () => {
     expect(loadConfig({}).superGifUrl).toBe('https://media.giphy.com/media/c1R3XcUXVWAFy/giphy.gif');
+    const helmDefault = loadConfig({ SPARKLE_SUPER_GIF_URL: '' }); // Helm renders "" when unset
+    expect(helmDefault.superGifUrl).toBe('https://media.giphy.com/media/c1R3XcUXVWAFy/giphy.gif');
+    expect(helmDefault.configWarnings).toEqual([]);
     const c = loadConfig({ SPARKLE_SUPER_GIF_URL: 'https://example.com/boom.gif' });
     expect(c.superGifUrl).toBe('https://example.com/boom.gif');
     expect(c.configWarnings).toEqual([]);
