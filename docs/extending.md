@@ -201,6 +201,7 @@ interface Context {
   replyEphemeral(msg: SafeText): Promise<void>; // Ephemeral (caller-only)
   replyDM(msg: SafeText): Promise<void>;    // DM, fallback to ephemeral
   react(emoji: string): Promise<void>;      // Emoji reaction on the command message
+  replyImage(url: string, alt: SafeText): Promise<boolean>; // Image block from a configured https address
   rate: { tryConsume(n: number): boolean }; // Sliding-window rate-limit check
   store: Store;                             // Database access
   resolver: ResolverApi;                    // User/channel resolution (read-only)
@@ -210,12 +211,13 @@ interface Context {
 
 ### Output Methods
 
-All output goes through these four methods:
+All output goes through these five methods:
 
 - **`reply(msg: SafeText)`** — Posts a message to the channel, visible to everyone.
 - **`replyEphemeral(msg: SafeText)`** — Ephemeral message, visible only to the caller.
 - **`replyDM(msg: SafeText)`** — Sends a DM to the caller. If DM fails (e.g., user has DMs closed), falls back to ephemeral channel reply.
 - **`react(emoji: string)`** — Adds an emoji reaction to the command message.
+- **`replyImage(url: string, alt: SafeText)`** — Posts an image block (png, jpg or gif). `url` must be a fixed, operator-configured https address, never user input; the boundary re-checks it against `IMAGE_URL_RE`. Returns `false` (and logs) when the address is refused or Slack rejects the image, so the command can fall back. See `.supersparkle`.
 
 **Important:** These methods accept **only** `SafeText` instances. Passing a plain `string` is a compile-time type error. All user-derived text must enter via `fmt()` interpolation or `escapeText()` (for text-only paths).
 
@@ -248,6 +250,7 @@ interface Store {
   getTotalReceived(userId: string): number;
   isFirstSparkle(receiverId: string): boolean;
   recordSelfSparkle(userId: string): { firstTime: boolean; attempts: number };
+  claimSuperSparkle(row: SparkleRow, count: number, cooldownDays: number): boolean;
   healthCheck(): boolean;
   close(): void;
 }

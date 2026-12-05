@@ -133,6 +133,8 @@ export function joinSafe(parts: SafeText[], sep: string): SafeText {
 export const USER_ID_RE = /^[UW][A-Z0-9]{8,}$/;
 export const CHANNEL_ID_RE = /^[CG][A-Z0-9]{8,}$/; // G: legacy private channels
 export const EMOJI_BURST_RE = /^(?::[a-z0-9_+-]+:){1,23}$/;
+/** Operator-configured image address: https only, no whitespace, quotes or markup delimiters; Slack caps image_url at 3000. */
+export const IMAGE_URL_RE = /^https:\/\/[^\s<>|"'`]{1,2992}$/;
 const MAX_BURST_LEN = 200;
 
 function checked(re: RegExp, s: string, what: string): string {

@@ -11,6 +11,7 @@ import { createSparkleCommand } from './commands/sparkle.js';
 import { createSparklesCommand } from './commands/sparkles.js';
 import { createHelpCommand } from './commands/help.js';
 import { createSuggestCommand } from './commands/suggest.js';
+import { createSuperSparkleCommand } from './commands/supersparkle.js';
 import { createWelcomeHandler } from './framework/welcome.js';
 import { createHealthServer } from './health.js';
 import { emojiBurst } from './framework/safe.js';
@@ -92,6 +93,7 @@ async function main(): Promise<void> {
       megaBurst,
     }),
   );
+  registry.register(createSuperSparkleCommand({ currencyPlural: config.currencyPlural, gifUrl: config.superGifUrl, megaBurst }));
   registry.register(createSparklesCommand({ currency: config.currency, currencyPlural: config.currencyPlural }));
   if (config.suggestTo) registry.register(createSuggestCommand({ cooldown: new Cooldown(600_000) }));
   registry.register(createHelpCommand(registry));

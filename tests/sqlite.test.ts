@@ -44,6 +44,43 @@ describe('sqlite store', () => {
     expect(store.hasGivenToOthers('U0FAKE0002')).toBe(false); // receiving is not giving
   });
 
+  it('claimSuperSparkle records count rows, once per giver per cooldown', () => {
+    expect(store.claimSuperSparkle(row(), 3, 7)).toBe(true);
+    expect(store.getTotalReceived('U0FAKE0002')).toBe(3);
+    expect(store.claimSuperSparkle(row({ receiverId: 'U0FAKE0003' }), 3, 7)).toBe(false);
+    expect(store.getTotalReceived('U0FAKE0003')).toBe(0);
+    expect(store.claimSuperSparkle(row({ giverId: 'U0FAKE0004' }), 3, 7)).toBe(true); // per giver
+  });
+
+  it('claimSuperSparkle rolls the claim back when the sparkle insert fails', () => {
+    expect(() => store.claimSuperSparkle(row({ channelId: null as never }), 3, 7)).toThrow(); // NOT NULL
+    expect(store.claimSuperSparkle(row(), 3, 7)).toBe(true); // the week wasn't used up
+  });
+
+  it('claimSuperSparkle allows the next one once the cooldown has passed', () => {
+    const path = join(mkdtempSync(join(tmpdir(), 'sb-super-')), 'db.sqlite');
+    const s = createSqliteStore(path);
+    expect(s.claimSuperSparkle(row(), 3, 7)).toBe(true);
+    const raw = new Database(path);
+    raw.prepare(`UPDATE supersparkle_log SET created_at = datetime('now', '-7 days', '-1 minute')`).run();
+    raw.close();
+    expect(s.claimSuperSparkle(row(), 3, 7)).toBe(true);
+    expect(s.getTotalReceived('U0FAKE0002')).toBe(6);
+    s.close();
+  });
+
+  it('claimSuperSparkle still blocks just inside the cooldown', () => {
+    const path = join(mkdtempSync(join(tmpdir(), 'sb-super-')), 'db.sqlite');
+    const s = createSqliteStore(path);
+    expect(s.claimSuperSparkle(row(), 3, 7)).toBe(true);
+    const raw = new Database(path);
+    raw.prepare(`UPDATE supersparkle_log SET created_at = datetime('now', '-7 days', '+1 minute')`).run();
+    raw.close();
+    expect(s.claimSuperSparkle(row(), 3, 7)).toBe(false);
+    expect(s.getTotalReceived('U0FAKE0002')).toBe(3);
+    s.close();
+  });
+
   it('inserts and counts sparkles', () => {
     store.insertSparkles([row()]);
     expect(store.getTotalReceived('U0FAKE0002')).toBe(1);

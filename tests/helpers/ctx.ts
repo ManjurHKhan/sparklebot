@@ -13,6 +13,8 @@ export function makeCtx(over: Partial<Context> = {}) {
   const dms: string[] = [];
   const ownerDms: string[] = [];
   const owner = { fail: false };
+  const images: string[] = [];
+  const image = { fail: false };
   const ctx: Context = {
     command: 'sparkle',
     args: '',
@@ -29,6 +31,11 @@ export function makeCtx(over: Partial<Context> = {}) {
       ownerDms.push(m.text);
       return true;
     }),
+    replyImage: vi.fn(async (url: string) => {
+      if (image.fail) return false;
+      images.push(url);
+      return true;
+    }),
     react: vi.fn(async () => {}),
     rate: { tryConsume: () => true },
     store,
@@ -40,5 +47,5 @@ export function makeCtx(over: Partial<Context> = {}) {
     log: () => {},
     ...over,
   };
-  return { ctx, store, replies, ephemerals, dms, ownerDms, owner };
+  return { ctx, store, replies, ephemerals, dms, ownerDms, owner, images, image };
 }

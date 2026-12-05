@@ -20,6 +20,7 @@ export interface FakeUser {
 interface PostedMessage {
   channel: string;
   text: string;
+  blocks?: Array<{ type: 'image'; image_url: string; alt_text: string }>;
   parse?: 'none';
   unfurl_links?: false;
   unfurl_media?: false;

@@ -13,6 +13,7 @@ Inspired by [davidcelis/sparkles](https://github.com/davidcelis/sparkles) and Gi
 - **`.sparkle @user [reason]`** — Give someone a sparkle with an optional reason
 - **`.sparkle @user1 @user2 [reason]`** — Sparkle multiple people at once (up to 10 per command, duplicates ignored)
 - **`.sparkle party`** — Sparkle everyone who posted in the channel in the last 30 minutes (up to 10 recipients, subject to cooldowns)
+- **`.supersparkle @user [reason]`** — A super sparkle: 3 sparkles plus a sparkle-explosion GIF. One per giver per week, one person at a time
 - **`.sparkles`** — Get the all-time leaderboard sent to you as a DM
 - **`.suggest [idea]`** — Send a feature idea to the bot's owner by DM (when `SPARKLE_SUGGEST_TO` is set; one per person every 10 minutes)
 - **`.help`** — Show available commands
@@ -195,6 +196,7 @@ Optional variables:
 | `HEALTH_PORT` | `8080` | Port for the `/healthz` liveness probe |
 | `SPARKLE_WELCOME_CHANNEL` | (off) | Channel ID for the public welcome, e.g. `C0FAKE0001`. Empty = welcome off |
 | `SPARKLE_WELCOME_CHANNELS` | (none) | Channel tour for the welcome DM: JSON array of `{"id","about"}`, up to 15, `about` up to 120 characters |
+| `SPARKLE_SUPER_GIF_URL` | a Giphy sparkle explosion | GIF posted with `.supersparkle`: a public `https` image address (png, jpg or gif), up to 3000 characters. If Slack can't load it, the bot posts the mega burst instead |
 | `SPARKLE_MEGA_EMOJI` | `:fireworks::sparkles::boom::sparkles::fireworks:` | Milestone burst: 1-23 `:shortcodes:`, up to 200 characters. Custom (animated) emoji work |
 | `SPARKLE_SUGGEST_TO` | (off) | User ID that receives `.suggest` ideas. Empty = `.suggest` off |
 | `SPARKLE_MESSAGES` | (none) | Replace random message lists without a release: JSON object of list name to lines, e.g. `{"welcomePublic":["Welcome {mention}!"]}`. Lists: `encouragement`, `selfSparkleShame`, `botSparkleQuips`, `firstSparkleCelebration`, `partyAnnouncements`, `welcomePublic`, `welcomeDM`, `firstGiveBonus`, `agentNudge`. A set list replaces the personality's; up to 50 lines of up to 500 characters. Slack `<…>` markup in a line shows as text, so a line cannot ping or link. A bad list logs a warning and keeps the default |

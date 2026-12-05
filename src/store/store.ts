@@ -33,6 +33,11 @@ export interface Store {
    * True only the first time for row.receiverId; a failed insert leaves the user unclaimed.
    */
   claimWelcome(row: SparkleRow): boolean;
+  /**
+   * Super sparkle: `count` copies of row plus the giver's cooldown claim, in one transaction.
+   * False, with nothing written, when row.giverId already gave one in the last cooldownDays.
+   */
+  claimSuperSparkle(row: SparkleRow, count: number, cooldownDays: number): boolean;
   /** True once the user has given a sparkle to someone other than themselves. */
   hasGivenToOthers(userId: string): boolean;
   /** SELECT 1 — used by the health probe. */

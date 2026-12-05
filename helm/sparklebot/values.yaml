@@ -3,7 +3,7 @@ replicaCount: 1
 
 image:
   repository: ghcr.io/manjurhkhan/sparklebot
-  tag: "1.3.0"
+  tag: "1.4.0"
   pullPolicy: IfNotPresent
 
 persistence:
@@ -36,6 +36,8 @@ sparkle:
   welcomeChannels: []
   # Emoji-only milestone burst: 1-23 :shortcodes:, <= 200 chars. "" = default.
   megaEmoji: ""
+  # GIF posted with a .supersparkle: a public https image address. "" = the built-in GIF.
+  superGifUrl: ""
   # User ID that receives .suggest ideas by DM. "" = .suggest off.
   suggestTo: ""
   # Replace random message lists without a release: list name -> lines (up to 50, <= 500 chars).

@@ -41,6 +41,11 @@ export interface Context {
   replyEphemeral(msg: SafeText): Promise<void>;
   /** DM the giver; falls back to ephemeral channel reply if the DM fails. */
   replyDM(msg: SafeText): Promise<void>;
+  /**
+   * Post an image block from a fixed, operator-configured https address (never user input).
+   * Returns false, and logs, when the address is refused or Slack can't load the image.
+   */
+  replyImage(url: string, alt: SafeText): Promise<boolean>;
   react(emoji: string): Promise<void>;
   /**
    * DM the operator-configured owner (never an arbitrary user). Returns false when no owner
